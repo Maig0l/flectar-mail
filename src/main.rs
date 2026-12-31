@@ -5177,6 +5177,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
 
     let section_toggle_state = Rc::clone(&state);
     let section_toggle_app = app.as_weak();
+    let section_toggle_calendar = Rc::clone(&calendar_state);
     app.on_toggle_sidebar_section(move |key, open| {
         {
             let state = &mut *section_toggle_state.borrow_mut();
@@ -5192,6 +5193,16 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             .upgrade()
             .is_some_and(|app| app.global::<MotionSettings>().get_movement());
         refresh_sidebar_with_motion(&section_toggle_state, animate);
+        // The calendar's sidebar keeps its closed lists with Mail's sections.
+        if key.starts_with("calendars-")
+            && let Some(app) = section_toggle_app.upgrade()
+        {
+            apply_calendar(
+                &app,
+                &section_toggle_calendar.borrow(),
+                Local::now().date_naive(),
+            );
+        }
     });
 
     let all_accounts_toggle_state = Rc::clone(&state);

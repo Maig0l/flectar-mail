@@ -3343,6 +3343,7 @@ export component AppWindow inherits Window {
             select-date(date) => { root.calendar-select-date(date); }
             set-view(mode) => { root.calendar-set-view(mode); }
             set-source-enabled(calendar-id, enabled) => { root.calendar-set-source-enabled(calendar-id, enabled); }
+            toggle-section(key, open) => { root.toggle_sidebar_section(key, open); }
             toggle-agenda-filter(id, checked) => { root.calendar-toggle-agenda-filter(id, checked); }
             clear-agenda-filters => { root.calendar-clear-agenda-filters(); }
             today => { root.calendar-today(); }
