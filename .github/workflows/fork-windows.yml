@@ -23,6 +23,12 @@ jobs:
     name: Windows ${{ inputs.ref }}
     runs-on: windows-2025
     timeout-minutes: 150
+    # For the whole job, as the cache's key covers only what it sees here.
+    env:
+      RUSTFLAGS: "-C target-feature=+crt-static -C link-arg=/STACK:8000000"
+      # Optimizing across crates takes long, and a trial build can do without.
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -38,11 +44,6 @@ jobs:
       # As native-platforms.yml builds the release executable.
       - name: Build release executable
         shell: bash
-        env:
-          RUSTFLAGS: "-C target-feature=+crt-static -C link-arg=/STACK:8000000"
-          # Optimizing across crates takes long, and a trial build can do without.
-          CARGO_PROFILE_RELEASE_LTO: "off"
-          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
         run: cargo build --locked --release --no-default-features --features remote-content,gpu-renderer --bin flectar-mail
       - name: Package executable
         shell: pwsh
